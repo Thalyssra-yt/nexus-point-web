@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nexus Point apps</title>
-<meta name="claude:search" content="Página web de Nexus Point, soluciones digitales para empresas: apps y software a medida de gestión, reservas y presupuestos. Muestra sus apps con capturas ilustradas de móviles, una descripción de cada una, cómo se trabaja de web a APK y enlaces a redes sociales. Tiene animaciones al cargar y al hacer scroll, móviles que flotan y se inclinan con el ratón. Es una landing page o escaparate de portafolio de apps.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -193,7 +192,6 @@ const phone=a=>{
 };
 document.getElementById('list').innerHTML=apps.map(a=>'<article class="app"><div>'+phone(a)+'</div><div><span class="tag'+(a.soon?' soon':'')+'">'+a.tag+'</span><h3>'+a.name+'</h3><p>'+a.text+'</p>'+(a.feats.length?'<ul class="f">'+a.feats.map(f=>'<li>'+f+'</li>').join('')+'</ul>':'')+'</div></article>').join('');
 document.getElementById('yr').textContent=new Date().getFullYear();
-addEventListener("claude:export",e=>e.detail.setRows("#list",apps.map(a=>({App:a.name,Estado:a.tag,Descripción:a.text,Funciones:a.feats.join(", ")}))));
 }
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
