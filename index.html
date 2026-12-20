@@ -323,9 +323,10 @@ footer .logo svg{height:36px}
   <div class="contact">
     <div>
       <h2>Cuéntanos tu proyecto</h2>
-      <p>Explícanos qué te quita tiempo en tu negocio y te diremos cómo lo resolveríamos con una app. Te respondemos por mensaje directo.</p>
+      <p>Explícanos qué te quita tiempo en tu negocio y te diremos cómo lo resolveríamos con una app. Escríbenos por email o por mensaje directo y te respondemos.</p>
     </div>
     <div class="btns">
+      <a class="btn" href="mailto:nexuspointia@gmail.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>nexuspointia@gmail.com</a>
       <a class="btn" href="https://www.instagram.com/nexuspointia/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>Escríbenos en Instagram</a>
       <a class="btn" href="https://www.facebook.com/profile.php?id=61594647654266"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 8h3V4h-3c-2.8 0-4 1.8-4 4.3V10H7v4h3v8h4v-8h3l1-4h-4V8.6c0-.4.3-.6.6-.6z"/></svg>Escríbenos en Facebook</a>
     </div>
@@ -340,7 +341,7 @@ footer .logo svg{height:36px}
   </div>
   <div><h4>Servicios</h4><ul><li><a href="#servicios">Apps de gestión</a></li><li><a href="#servicios">Reservas y citas</a></li><li><a href="#servicios">Presupuestos y facturas</a></li><li><a href="#servicios">Apps web y Android</a></li></ul></div>
   <div><h4>Nexus Point</h4><ul><li><a href="#nosotros">Nosotros</a></li><li><a href="#proyectos">Proyectos</a></li><li><a href="#metodo">Cómo trabajamos</a></li><li><a href="#precio">Precio y plazos</a></li><li><a href="#faq">Preguntas</a></li></ul></div>
-  <div><h4>Síguenos</h4><ul><li><a href="https://www.instagram.com/nexuspointia/">Instagram</a></li><li><a href="https://www.facebook.com/profile.php?id=61594647654266">Facebook</a></li></ul></div>
+  <div><h4>Contacto</h4><ul><li><a href="mailto:nexuspointia@gmail.com">nexuspointia@gmail.com</a></li><li><a href="https://www.instagram.com/nexuspointia/">Instagram</a></li><li><a href="https://www.facebook.com/profile.php?id=61594647654266">Facebook</a></li></ul></div>
 </div>
 <div class="legal"><span>© <span id="yr"></span> Nexus Point</span><span>Apps y software a medida para empresas</span></div>
 </footer>
@@ -400,7 +401,7 @@ const fq=[
  ['¿La app será mía?','Sí. La app se hace para tu negocio y sus datos son tuyos.'],
  ['¿Necesito saber de tecnología?','No. Tú nos explicas cómo trabajas y nosotros nos encargamos de la parte técnica. Te enseñamos a usarla al entregarla.'],
  ['¿Qué pasa si después necesito más funciones?','La app está pensada para crecer. Podemos añadir funciones cuando tu negocio las necesite.'],
- ['¿Cómo pido presupuesto?','Escríbenos por mensaje directo en Instagram o Facebook contándonos tu idea y te respondemos.']
+ ['¿Cómo pido presupuesto?','Escríbenos a nexuspointia@gmail.com o por mensaje directo en Instagram o Facebook contándonos tu idea y te respondemos.']
 ];
 document.getElementById('fq').innerHTML=fq.map((q,i)=>'<details'+(i?'':' open')+'><summary>'+q[0]+'</summary><p>'+q[1]+'</p></details>').join('');
 document.getElementById('yr').textContent=new Date().getFullYear();
