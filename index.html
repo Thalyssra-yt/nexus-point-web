@@ -50,7 +50,7 @@ header.top .btn{min-height:44px;padding:0 18px;font-size:15px;white-space:nowrap
 .burger span::before,.burger span::after{content:"";position:absolute;left:0}.burger span::before{top:-6px}.burger span::after{top:6px}
 .open .burger span{background:transparent}.open .burger span::before{transform:translateY(6px) rotate(45deg)}.open .burger span::after{transform:translateY(-6px) rotate(-45deg)}
 .theme{width:44px;height:44px;border:0;border-radius:10px;background:var(--tint);color:var(--ink);cursor:pointer;flex:none;display:grid;place-items:center}.theme svg{width:22px;height:22px}.theme .sun{display:none}:root[data-theme=dark] .theme .sun{display:block}:root[data-theme=dark] .theme .moon{display:none}
-.xmas{display:flex;align-items:center;justify-content:center;gap:12px;font:700 clamp(26px,3.2vw,36px)/1.1 Manrope,sans-serif;color:var(--ink);padding:8px 16px 34px;background:var(--bg)}.xmas[hidden]{display:none}.xmas svg{width:34px;height:34px;color:var(--coral);flex:none}
+.xmas{display:flex;align-items:center;justify-content:center;gap:12px;font:700 clamp(26px,3.2vw,36px)/1.1 Manrope,sans-serif;color:var(--ink);padding:8px 16px 78px;background:var(--bg)}.xmas[hidden]{display:none}.xmas svg{width:34px;height:34px;color:var(--coral);flex:none}
 .navidad .strip{padding-top:30px}
 #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:24}
 
@@ -512,7 +512,7 @@ if(on&&!calm){
       if(y>top-26&&y<L.y+8){const near=balls.some(b=>b.rest&&b.L===L&&Math.abs(b.x-x)<b.r+30);if(near)continue;
         const got=take(L,x,22,Math.min(6,Math.abs(dx)*.35+1.2));if(got>1)puff(x,top,Math.min(6,got/3|0));
         /* al barrer, la nieve se junta y forma una bola delante del ratón */
-        L.gather+=got*.6;if(L.gather>40&&Math.abs(dx)>1){const bx=x+Math.sign(dx)*16;balls.push({L,x:bx,y:0,vx:dx*.3,vy:0,r:Math.sqrt(L.gather)*1.3,rest:true,rot:0});L.gather=0}}}
+        L.gather+=got*.6;if(L.gather>90&&Math.abs(dx)>1&&balls.filter(b=>b.L===L).length<3){const bx=x+Math.sign(dx)*16;balls.push({L,x:bx,y:0,vx:dx*.3,vy:0,r:Math.min(16,Math.sqrt(L.gather)*1.2),rest:true,rot:0});L.gather=0}}}
     for(const b of balls){const a=b.x-x,c=b.y-y,dd=Math.hypot(a,c);if(dd<b.r+16&&Math.abs(dx)>0){b.vx+=dx*.35;if(!b.rest)b.vy+=dy*.2}}
     for(const f of flakes){const a=f.x-x,b=f.y-y,d2=a*a+b*b;if(d2<2200){const k=(2200-d2)/2200,dd=Math.sqrt(d2)+1;f.x+=a/dd*k*5;f.y+=b/dd*k*2.5}}
   },{passive:true});
@@ -547,7 +547,7 @@ if(on&&!calm){
     g.fillStyle='#fff';
     for(let i=balls.length-1;i>=0;i--){const b=balls[i];
       if(b.rest){const L=b.L;b.x+=b.vx*dt;b.vx*=Math.pow(.95,dt);b.rot+=b.vx/b.r*dt;
-        if(Math.abs(b.vx)>.3){const got=take(L,b.x,b.r*.6,Math.abs(b.vx)*.18);b.r=Math.min(40,Math.sqrt(b.r*b.r+got*2.2))}
+        if(Math.abs(b.vx)>.3){const got=take(L,b.x,b.r*.6,Math.abs(b.vx)*.18);b.r=Math.min(30,Math.sqrt(b.r*b.r+got*2.2))}
         if(b.x<L.x-b.r*.3||b.x>L.x+L.w+b.r*.3){b.rest=false;b.L=null;b.vy=0}
         else b.y=L.y-hAt(L,b.x)-b.r+3}
       else{b.vy+=GRAV*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.rot+=b.vx/b.r*dt;
