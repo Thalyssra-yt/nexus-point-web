@@ -50,9 +50,10 @@ header.top .btn{min-height:44px;padding:0 18px;font-size:15px;white-space:nowrap
 .burger span::before,.burger span::after{content:"";position:absolute;left:0}.burger span::before{top:-6px}.burger span::after{top:6px}
 .open .burger span{background:transparent}.open .burger span::before{transform:translateY(6px) rotate(45deg)}.open .burger span::after{transform:translateY(-6px) rotate(-45deg)}
 .theme{width:44px;height:44px;border:0;border-radius:10px;background:var(--tint);color:var(--ink);cursor:pointer;flex:none;display:grid;place-items:center}.theme svg{width:22px;height:22px}.theme .sun{display:none}:root[data-theme=dark] .theme .sun{display:block}:root[data-theme=dark] .theme .moon{display:none}
+.xmas{display:flex;align-items:center;justify-content:center;gap:12px;font:700 clamp(26px,3.2vw,36px)/1.1 Manrope,sans-serif;color:var(--ink);padding:8px 16px 34px;background:var(--bg)}.xmas[hidden]{display:none}.xmas svg{width:34px;height:34px;color:var(--coral);flex:none}
+.navidad .strip{padding-top:30px}
 #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:24}
-#snowhint{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:26;background:var(--navy);color:#fff;font-size:14px;padding:10px 16px;border-radius:999px;box-shadow:0 10px 24px -10px #0008;transition:opacity .6s;pointer-events:none;max-width:calc(100% - 32px);text-align:center}
-#snowhint.off{opacity:0}
+
 @media(max-width:1080px){.burger{display:grid}.menu{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;gap:0;background:var(--surface);border-bottom:1px solid var(--line);padding:8px max(5vw,16px) 16px;box-shadow:0 20px 30px -20px #0D1B3E40}.open .menu{display:flex}.menu a{padding:14px 0;border-bottom:1px solid var(--line);font-size:16px}.logo{margin-right:auto}}
 @media(max-width:520px){header.top .btn{display:none}}
 
@@ -244,7 +245,8 @@ footer .logo svg{height:36px}
   </svg>
 </div></section>
 
-<div class="strip"><div class="wrap">
+<div class="xmas" id="xmas" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><g stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/><path d="M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5M3 10.2l3.4-1L5.5 5.8M21 13.8l-3.4 1 .9 3.4M3 13.8l3.4 1-.9 3.4M21 10.2l-3.4-1 .9-3.4"/></g></svg>Felices fiestas</div>
+<div class="strip snowy"><div class="wrap">
   <span><b>Gestión</b> interna</span><span><b>Reservas</b> y citas</span><span><b>Presupuestos</b> y facturas</span><span><b>Paneles</b> para tu equipo</span>
 </div></div>
 
@@ -339,7 +341,7 @@ footer .logo svg{height:36px}
 </div></section>
 
 <section class="band" id="contacto"><div class="wrap">
-  <div class="contact">
+  <div class="contact snowy">
     <div>
       <h2>Cuéntanos tu proyecto</h2>
       <p>Explícanos qué te quita tiempo en tu negocio y te diremos cómo lo resolveríamos con una app. Escríbenos por WhatsApp, email o mensaje directo y te respondemos.</p>
@@ -471,70 +473,95 @@ if(window.gsap&&!calm){
 {
 /* Nieve de Navidad: del 1 de diciembre al 6 de enero de cada año. ?nieve=1 la fuerza, ?nieve=0 la quita. */
 const d=new Date(),m=d.getMonth(),day=d.getDate(),q=new URLSearchParams(location.search).get('nieve');
-const season=(m===11)||(m===0&&day<=6);
-const on=q==='1'||(q!=='0'&&season);
+const on=q==='1'||(q!=='0'&&(m===11||(m===0&&day<=6)));
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const head=document.querySelector('header.top');
-if(on&&!calm&&head){
+if(on){
+  document.documentElement.classList.add('navidad');
+  const hello=document.getElementById('xmas');if(hello)hello.hidden=false;
+}
+if(on&&!calm){
   const cv=document.createElement('canvas');cv.id='snow';cv.setAttribute('aria-hidden','true');document.body.appendChild(cv);
-  const hint=document.createElement('div');hint.id='snowhint';hint.textContent='Pasa el ratón para quitar la nieve · mantén pulsado y arrastra para hacer una bola';document.body.appendChild(hint);
-  setTimeout(()=>hint.classList.add('off'),6000);
   const g=cv.getContext('2d');
-  let W=0,H=0,dpr=1,hb=0,cols=[],flakes=[],puffs=[],ball=null,last=null,run=true;
-  const CW=4,MAX=16;
-  const size=()=>{dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0);
-    hb=head.getBoundingClientRect().bottom;const n=Math.ceil(W/CW)+1;while(cols.length<n)cols.push(0);cols.length=n};
+  const CW=3,MAXH=22,GRAV=.45;
+  let W=0,H=0,dpr=1,last=null,run=true;
+  const ledges=[...document.querySelectorAll('.snowy')].map(el=>({el,cols:[],x:0,y:0,w:0,vis:false}));
+  const flakes=[],puffs=[],balls=[];
+  let drag=null,px=-999,py=-999;
+  const measure=L=>{const r=L.el.getBoundingClientRect();L.x=r.left;L.y=r.top;L.w=r.width;L.rad=parseFloat(getComputedStyle(L.el).borderTopLeftRadius)||0;
+    const n=Math.max(2,Math.round(r.width/CW)+1);
+    if(L.cols.length!==n){const old=L.cols;L.cols=Array.from({length:n},(_,i)=>old.length?old[Math.min(old.length-1,Math.round(i*old.length/n))]:7+Math.sin(i*.21)*2+Math.sin(i*.07)*2.5+Math.random()*1.5)}
+    L.vis=r.bottom>-40&&r.top<H+40};
+  const hAt=(L,x)=>{const i=(x-L.x)/CW,a=Math.max(0,Math.min(L.cols.length-1,Math.floor(i))),b=Math.min(L.cols.length-1,a+1),f=i-a;return L.cols[a]*(1-f)+L.cols[b]*f};
+  const take=(L,x,rad,amt)=>{let got=0;const i0=Math.max(0,Math.floor((x-rad-L.x)/CW)),i1=Math.min(L.cols.length-1,Math.ceil((x+rad-L.x)/CW));
+    for(let i=i0;i<=i1;i++){const t=Math.min(L.cols[i],amt);L.cols[i]-=t;got+=t}return got};
+  const add=(L,x,a)=>{const i=Math.round((x-L.x)/CW);for(let k=-2;k<=2;k++){const j=i+k;if(j>=0&&j<L.cols.length)L.cols[j]=Math.min(MAXH,L.cols[j]+a*(1-Math.abs(k)/3))}};
+  const size=()=>{dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0);ledges.forEach(measure)};
   size();addEventListener('resize',size);
-  const N=Math.round(Math.min(140,W/9));
-  const mk=y=>({x:Math.random()*W,y:y??Math.random()*H,r:1+Math.random()*2.4,v:.4+Math.random()*.9,s:Math.random()*6.28,w:.3+Math.random()*.6});
-  for(let i=0;i<N;i++)flakes.push(mk());
-  const pile=(x,a)=>{const i=Math.round(x/CW);for(let k=-2;k<=2;k++){const j=i+k;if(j>=0&&j<cols.length)cols[j]=Math.min(MAX,cols[j]+a*(1-Math.abs(k)/3))}};
-  const puff=(x,y,n)=>{for(let i=0;i<n;i++)puffs.push({x,y,vx:(Math.random()-.5)*3,vy:-Math.random()*2.5,r:1+Math.random()*2,l:1})};
-  const inHead=(x,y)=>y<hb+24;
-  const onUI=t=>t.closest&&t.closest('a,button,input,textarea,select,summary');
+  const mk=y=>({x:Math.random()*W,y:y??Math.random()*H,r:.8+Math.random()*1.8,v:.35+Math.random()*.8,s:Math.random()*6.28,w:.2+Math.random()*.5});
+  for(let i=0,n=Math.round(Math.min(130,W/10));i<n;i++)flakes.push(mk());
+  const puff=(x,y,n)=>{for(let i=0;i<n;i++)puffs.push({x,y,vx:(Math.random()-.5)*3.2,vy:-Math.random()*2.6,r:1+Math.random()*2,l:1})};
+  ledges.forEach(L=>L.gather=0);
+  const onUI=t=>t.closest&&t.closest('a,button,input,textarea,select,summary,details');
   addEventListener('pointermove',e=>{
-    const x=e.clientX,y=e.clientY;
-    if(ball){ball.vx=x-ball.x;ball.vy=y-ball.y;ball.x=x;ball.y=y;
-      const i0=Math.max(0,Math.floor((x-ball.r-10)/CW)),i1=Math.min(cols.length-1,Math.ceil((x+ball.r+10)/CW));
-      if(Math.abs(y-hb)<ball.r+20)for(let i=i0;i<=i1;i++){const t=Math.min(cols[i],1.2);cols[i]-=t;ball.m+=t*.6}
-      for(const f of flakes){const dx=f.x-x,dy=f.y-y;if(dx*dx+dy*dy<(ball.r+6)**2){ball.m+=f.r*.8;Object.assign(f,mk(-10))}}
-      ball.r=Math.min(60,6+Math.sqrt(ball.m)*2.2);return}
-    if(Math.abs(y-hb)<34){const i0=Math.max(0,Math.floor((x-30)/CW)),i1=Math.min(cols.length-1,Math.ceil((x+30)/CW));let got=0;
-      for(let i=i0;i<=i1;i++){const t=cols[i]*.5;cols[i]-=t;got+=t}if(got>1)puff(x,hb-4,Math.min(10,got/3|0))}
-    for(const f of flakes){const dx=f.x-x,dy=f.y-y,d2=dx*dx+dy*dy;if(d2<2500){const k=(2500-d2)/2500;f.x+=dx/Math.sqrt(d2+1)*k*6;f.y+=dy/Math.sqrt(d2+1)*k*3}}
+    const x=e.clientX,y=e.clientY,dx=x-px,dy=y-py;px=x;py=y;
+    if(drag){drag.vx=dx;drag.vy=dy;drag.x=x;drag.y=y;
+      for(const L of ledges){if(!L.vis||x<L.x||x>L.x+L.w)continue;if(Math.abs(y-(L.y-hAt(L,x)))<drag.r+14){drag.m+=take(L,x,drag.r,1.4)*.7}}
+      for(const f of flakes){const a=f.x-x,b=f.y-y;if(a*a+b*b<(drag.r+6)**2){drag.m+=f.r;Object.assign(f,mk(-10))}}
+      drag.r=Math.min(46,5+Math.sqrt(drag.m)*2);return}
+    for(const L of ledges){if(!L.vis||x<L.x-20||x>L.x+L.w+20)continue;const top=L.y-hAt(L,x);
+      if(y>top-26&&y<L.y+8){const near=balls.some(b=>b.rest&&b.L===L&&Math.abs(b.x-x)<b.r+30);if(near)continue;
+        const got=take(L,x,22,Math.min(6,Math.abs(dx)*.35+1.2));if(got>1)puff(x,top,Math.min(6,got/3|0));
+        /* al barrer, la nieve se junta y forma una bola delante del ratón */
+        L.gather+=got*.6;if(L.gather>40&&Math.abs(dx)>1){const bx=x+Math.sign(dx)*16;balls.push({L,x:bx,y:0,vx:dx*.3,vy:0,r:Math.sqrt(L.gather)*1.3,rest:true,rot:0});L.gather=0}}}
+    for(const b of balls){const a=b.x-x,c=b.y-y,dd=Math.hypot(a,c);if(dd<b.r+16&&Math.abs(dx)>0){b.vx+=dx*.35;if(!b.rest)b.vy+=dy*.2}}
+    for(const f of flakes){const a=f.x-x,b=f.y-y,d2=a*a+b*b;if(d2<2200){const k=(2200-d2)/2200,dd=Math.sqrt(d2)+1;f.x+=a/dd*k*5;f.y+=b/dd*k*2.5}}
   },{passive:true});
-  addEventListener('pointerdown',e=>{if(e.button!==0||onUI(e.target)||!inHead(e.clientX,e.clientY))return;
-    ball={x:e.clientX,y:e.clientY,vx:0,vy:0,m:4,r:8,held:true};try{head.setPointerCapture(e.pointerId)}catch(_){}hint.classList.add('off');e.preventDefault()});
-  const drop=()=>{if(ball&&ball.held){ball.held=false;ball.vx*=.6;ball.vy*=.6;thrown.push(ball);ball=null}};
-  const thrown=[];
+  addEventListener('pointerdown',e=>{if(e.button!==0||onUI(e.target))return;const x=e.clientX,y=e.clientY;
+    for(const L of ledges){if(L.vis&&x>L.x&&x<L.x+L.w&&y>L.y-hAt(L,x)-30&&y<L.y+10){drag={x,y,vx:0,vy:0,m:5,r:7};e.preventDefault();return}}},{passive:false});
+  const drop=()=>{if(drag){balls.push({L:null,x:drag.x,y:drag.y,vx:drag.vx*.6,vy:drag.vy*.6,r:drag.r,rest:false,rot:0});drag=null}};
   addEventListener('pointerup',drop);addEventListener('pointercancel',drop);
-  document.addEventListener('visibilitychange',()=>{run=!document.hidden;if(run)requestAnimationFrame(tick)});
+  document.addEventListener('visibilitychange',()=>{run=!document.hidden;if(run){last=null;requestAnimationFrame(tick)}});
+  const drawBall=b=>{const gr=g.createRadialGradient(b.x-b.r*.4,b.y-b.r*.45,b.r*.1,b.x,b.y,b.r);gr.addColorStop(0,'#ffffff');gr.addColorStop(.7,'#f1f4fb');gr.addColorStop(1,'#cfd8ee');
+    g.fillStyle=gr;g.shadowColor='rgba(13,27,62,.35)';g.shadowBlur=8;g.shadowOffsetY=2;g.beginPath();g.arc(b.x,b.y,b.r,0,6.283);g.fill();g.shadowBlur=0;g.shadowOffsetY=0;
+    g.fillStyle='rgba(180,195,225,.6)';g.beginPath();g.arc(b.x+Math.cos(b.rot)*b.r*.45,b.y+Math.sin(b.rot)*b.r*.45,b.r*.13,0,6.283);g.fill()};
   const tick=t=>{
     if(!run)return;
     const dt=last?Math.min(2.5,(t-last)/16.7):1;last=t;
-    hb=head.getBoundingClientRect().bottom;
+    ledges.forEach(measure);
     g.clearRect(0,0,W,H);
-    g.fillStyle='#fff';g.shadowColor='rgba(13,27,62,.35)';g.shadowBlur=3;
-    for(const f of flakes){f.s+=.02*dt;f.y+=f.v*dt;f.x+=Math.sin(f.s)*f.w*dt;
-      if(f.y>hb-cols[Math.max(0,Math.min(cols.length-1,Math.round(f.x/CW)))]-1&&f.y<hb+2&&Math.random()<.5){pile(f.x,f.r*.35);Object.assign(f,mk(-10));continue}
-      if(f.y>H+10||f.x<-20||f.x>W+20)Object.assign(f,mk(-10));
-      g.globalAlpha=f.y>hb?.75:.95;g.beginPath();g.arc(f.x,f.y,f.r,0,6.283);g.fill()}
+    g.fillStyle='#fff';
+    for(const f of flakes){f.s+=.02*dt;f.y+=f.v*dt;f.x+=Math.sin(f.s)*f.w*dt;let hit=false;
+      for(const L of ledges){if(L.vis&&f.x>L.x&&f.x<L.x+L.w){const top=L.y-hAt(L,f.x);if(f.y>top-1&&f.y<top+4){add(L,f.x,f.r*.3);hit=true;break}}}
+      if(hit||f.y>H+10||f.x<-20||f.x>W+20){Object.assign(f,mk(-10));continue}
+      g.globalAlpha=.9;g.beginPath();g.arc(f.x,f.y,f.r,0,6.283);g.fill()}
     g.globalAlpha=1;
-    /* montoncito de nieve sobre el borde del menú */
-    g.shadowBlur=6;g.beginPath();g.moveTo(0,hb);
-    for(let i=0;i<cols.length;i++){if(i>0&&i<cols.length-1)cols[i]=cols[i]*.9+(cols[i-1]+cols[i+1])*.05;g.lineTo(i*CW,hb-cols[i])}
-    g.lineTo(W,hb);g.closePath();g.fill();
-    g.shadowBlur=0;
+    /* capas de nieve posadas sobre las cajas */
+    for(const L of ledges){if(!L.vis)continue;const c=L.cols,n=c.length;
+      for(let i=1;i<n-1;i++)c[i]=c[i]*.96+(c[i-1]+c[i+1])*.02;
+      const taper=i=>{const e=Math.min(i,n-1-i)*CW,R=Math.max(10,L.rad);return e>=R?1:Math.sqrt(e/R)};
+      const gr=g.createLinearGradient(0,L.y-MAXH,0,L.y+2);gr.addColorStop(0,'#ffffff');gr.addColorStop(1,'#e3e9f7');
+      g.fillStyle=gr;g.shadowColor='rgba(13,27,62,.28)';g.shadowBlur=6;g.shadowOffsetY=1;
+      g.beginPath();g.moveTo(L.x,L.y+2);
+      for(let i=0;i<n;i++)g.lineTo(L.x+i*CW,L.y+1-(c[i]+1)*taper(i));
+      g.lineTo(L.x+L.w,L.y+2);g.closePath();g.fill();g.shadowBlur=0;g.shadowOffsetY=0}
+    g.fillStyle='#fff';
+    for(let i=balls.length-1;i>=0;i--){const b=balls[i];
+      if(b.rest){const L=b.L;b.x+=b.vx*dt;b.vx*=Math.pow(.95,dt);b.rot+=b.vx/b.r*dt;
+        if(Math.abs(b.vx)>.3){const got=take(L,b.x,b.r*.6,Math.abs(b.vx)*.18);b.r=Math.min(40,Math.sqrt(b.r*b.r+got*2.2))}
+        if(b.x<L.x-b.r*.3||b.x>L.x+L.w+b.r*.3){b.rest=false;b.L=null;b.vy=0}
+        else b.y=L.y-hAt(L,b.x)-b.r+3}
+      else{b.vy+=GRAV*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.rot+=b.vx/b.r*dt;
+        if(b.x<b.r||b.x>W-b.r){b.vx*=-.5;b.x=Math.max(b.r,Math.min(W-b.r,b.x))}
+        for(const L of ledges){if(!L.vis||b.x<L.x||b.x>L.x+L.w||b.vy<=0)continue;const top=L.y-hAt(L,b.x);
+          if(b.y+b.r>=top&&b.y+b.r-b.vy*dt<=top+6){if(b.vy>14){puff(b.x,top,Math.min(60,b.r*1.5|0));add(L,b.x,b.r*.5);balls.splice(i,1);b.dead=true}else{b.rest=true;b.L=L;b.vy=0;b.vx*=.5}break}}
+        if(b.dead)continue;
+        if(b.y>H+b.r*2){balls.splice(i,1);continue}}
+      if(b.y>-60&&b.y<H+60)drawBall(b)}
+    if(drag)drawBall(drag);
+    g.fillStyle='#fff';
     for(let i=puffs.length-1;i>=0;i--){const p=puffs[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=.12*dt;p.l-=.025*dt;if(p.l<=0){puffs.splice(i,1);continue}
       g.globalAlpha=p.l;g.beginPath();g.arc(p.x,p.y,p.r,0,6.283);g.fill()}
     g.globalAlpha=1;
-    const drawBall=b=>{const gr=g.createRadialGradient(b.x-b.r*.35,b.y-b.r*.35,b.r*.1,b.x,b.y,b.r);gr.addColorStop(0,'#ffffff');gr.addColorStop(1,'#d6def2');
-      g.fillStyle=gr;g.shadowColor='rgba(13,27,62,.35)';g.shadowBlur=10;g.beginPath();g.arc(b.x,b.y,b.r,0,6.283);g.fill();g.shadowBlur=0;g.fillStyle='#fff'};
-    if(ball)drawBall(ball);
-    for(let i=thrown.length-1;i>=0;i--){const b=thrown[i];b.vy+=.5*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;
-      if(b.x<b.r||b.x>W-b.r){b.vx*=-.6;b.x=Math.max(b.r,Math.min(W-b.r,b.x))}
-      if(b.y>H-b.r){puff(b.x,H-4,Math.min(60,b.r*1.6|0));thrown.splice(i,1);continue}
-      drawBall(b)}
     requestAnimationFrame(tick)};
   requestAnimationFrame(tick);
 }
